@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SPECTRA — Private face search for Windows</title>
+<meta name="description" content="SPECTRA finds people in your photos and videos by face, entirely offline on your Windows PC. Up to 10 reference photos per person, video moments, landscape and text-image search. English + Arabic.">
+<meta name="theme-color" content="#0A0E1C">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SPECTRA — Private face search for Windows">
+<meta property="og:description" content="Find anyone in your photos and videos. Offline. Nothing leaves your PC.">
+<meta property="og:url" content="https://mohamedalfarrag.github.io/spectra/">
+<meta property="og:image" content="https://mohamedalfarrag.github.io/spectra/img/results_en.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23FFB13B'/%3E%3Cstop offset='.5' stop-color='%23F5559F'/%3E%3Cstop offset='1' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%230A0E1C'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' stroke='url(%23g)' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='32' r='8' fill='url(%23g)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0E1C; --bg2:#0F1428; --surface:#151B34; --surface2:#1D2547; --border:#29325A; --border2:#3B4780;
+  --text:#F5F7FF; --text2:#BAC2E2; --muted:#8690B8;
+  --accent:#FF8A1F; --accent2:#FFB13B; --violet:#A57CFF; --magenta:#F5559F; --cyan:#22D3EE; --blue:#5B8CFF; --green:#34D399;
+  --spectrum:linear-gradient(90deg,#FFB13B,#FF8A1F 20%,#F5559F 45%,#A57CFF 65%,#5B8CFF 82%,#22D3EE);
+  --radius:18px;
+  --font-head:"Space Grotesk","Inter",system-ui,sans-serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+html[lang="ar"]{ --font-head:"IBM Plex Sans Arabic",system-ui,sans-serif; --font-body:"IBM Plex Sans Arabic",system-ui,sans-serif; }
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+
+/* ---------- background ---------- */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;animation:drift 22s ease-in-out infinite alternate}
+.b1{width:620px;height:620px;background:#FF8A1F;top:-220px;inset-inline-start:-160px;opacity:.22}
+.b2{width:560px;height:560px;background:#A57CFF;top:10%;inset-inline-end:-200px;animation-delay:-6s;opacity:.25}
+.b3{width:520px;height:520px;background:#22D3EE;top:55%;inset-inline-start:20%;animation-delay:-12s;opacity:.12}
+@keyframes drift{to{transform:translate3d(60px,80px,0) scale(1.12)}}
+.grid{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(91,140,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(91,140,255,.06) 1px,transparent 1px);
+  background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+
+/* ---------- nav ---------- */
+nav{position:sticky;top:0;z-index:50;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.scrolled{background:rgba(10,14,28,.78);backdrop-filter:blur(14px);border-color:var(--border)}
+.nav-in{display:flex;align-items:center;gap:28px;height:72px}
+.brand{display:flex;align-items:center;gap:12px;font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:.32em;font-size:18px}
+.brand svg{width:30px;height:30px}
+.nav-links{display:flex;gap:26px;margin-inline-start:auto;font-size:14.5px;color:var(--text2)}
+.nav-links a:hover{color:var(--text)}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;font-weight:600;font-size:15px;padding:12px 22px;border:1px solid transparent;cursor:pointer;transition:transform .2s,box-shadow .25s,background .2s,border-color .2s;font-family:inherit;white-space:nowrap}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1B0E02;box-shadow:0 8px 30px -8px rgba(255,138,31,.65)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 40px -8px rgba(255,138,31,.8)}
+.btn-ghost{background:rgba(21,27,52,.6);border-color:var(--border2);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent2);transform:translateY(-2px)}
+.btn-sm{padding:8px 14px;font-size:14px;border-radius:10px}
+.lang-btn{font-family:"IBM Plex Sans Arabic","Inter",sans-serif}
+
+/* ---------- hero ---------- */
+.hero{padding:72px 0 40px;text-align:center;position:relative}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;border-radius:999px;border:1px solid var(--border2);background:rgba(21,27,52,.7);font-size:13.5px;color:var(--text2);margin-bottom:28px}
+html[dir="rtl"] .pill{padding:7px 8px 7px 16px}
+.pill b{background:var(--spectrum);color:#0A0E1C;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+h1{font-family:var(--font-head);font-size:clamp(40px,7vw,82px);line-height:1.04;letter-spacing:-.035em;font-weight:700;max-width:980px;margin-inline:auto}
+html[lang="ar"] h1{letter-spacing:0;line-height:1.25}
+.grad{background:var(--spectrum);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 8s linear infinite}
+@keyframes shift{to{background-position:200% 0}}
+.rot{display:inline-block;min-width:4ch;transition:opacity .35s,transform .35s}
+.rot.out{opacity:0;transform:translateY(-14px)}
+.lead{font-size:clamp(17px,2vw,20px);color:var(--text2);max-width:700px;margin:26px auto 36px}
+.cta-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.meta-row{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:14px}
+.meta-row span{display:inline-flex;align-items:center;gap:7px}
+.meta-row svg{width:16px;height:16px;color:var(--accent2)}
+
+/* hero visual */
+.stage{perspective:1600px;margin-top:64px;position:relative}
+.window{position:relative;border-radius:16px;border:1px solid var(--border2);background:var(--bg2);overflow:hidden;
+  box-shadow:0 50px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.03),0 0 120px -40px rgba(165,124,255,.55);
+  transform:rotateX(18deg) scale(.94);transform-origin:50% 0;transition:transform .15s linear;will-change:transform}
+.window::before{content:"";position:absolute;inset:0;border-radius:16px;padding:1px;background:var(--spectrum);opacity:.55;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;z-index:3}
+.titlebar{display:flex;align-items:center;gap:8px;padding:11px 16px;background:#0C1122;border-bottom:1px solid var(--border)}
+.titlebar i{width:11px;height:11px;border-radius:50%;background:#2A3360}
+.titlebar span{margin-inline-start:auto;font-size:12px;color:var(--muted);letter-spacing:.2em}
+.shot-wrap{position:relative}
+.scan{position:absolute;left:0;right:0;height:120px;top:-120px;pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,transparent,rgba(34,211,238,.16) 70%,rgba(34,211,238,.6) 98%,transparent);
+  animation:scan 5.5s cubic-bezier(.6,.1,.4,.9) infinite}
+.scan::after{content:"";position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--cyan);box-shadow:0 0 18px 3px var(--cyan)}
+@keyframes scan{0%{top:-120px}60%,100%{top:100%}}
+.float{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;padding:11px 15px;border-radius:14px;
+  background:rgba(21,27,52,.88);backdrop-filter:blur(12px);border:1px solid var(--border2);font-size:14px;font-weight:600;
+  box-shadow:0 20px 50px -15px rgba(0,0,0,.7);animation:bob 6s ease-in-out infinite;white-space:nowrap}
+.float small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.float .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none}
+.float .ic svg{width:18px;height:18px}
+.f1{top:22%;inset-inline-start:-46px}
+.f2{top:48%;inset-inline-end:-50px;animation-delay:-2s}
+.f3{bottom:10%;inset-inline-start:-30px;animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-12px)}}
+
+/* ---------- strip ---------- */
+.strip{margin-top:100px;border-block:1px solid var(--border);background:rgba(15,20,40,.55)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:34px 20px;text-align:center;border-inline-end:1px solid var(--border)}
+.stat:last-child{border:0}
+.stat .n{direction:ltr;unicode-bidi:isolate;font-family:"Space Grotesk",sans-serif;font-size:44px;font-weight:700;line-height:1}
+.stat .n.g{background:var(--spectrum);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat .l{color:var(--muted);font-size:14px;margin-top:8px}
+
+/* ---------- sections ---------- */
+section{padding:120px 0 0}
+.eyebrow{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent2);margin-bottom:14px}
+html[lang="ar"] .eyebrow{letter-spacing:0;font-size:15px}
+h2{font-family:var(--font-head);font-size:clamp(32px,4.4vw,54px);line-height:1.08;letter-spacing:-.03em;font-weight:700;max-width:780px}
+html[lang="ar"] h2{letter-spacing:0;line-height:1.3}
+.sub{color:var(--text2);font-size:18px;max-width:640px;margin-top:18px}
+.head-c{text-align:center}.head-c h2,.head-c .sub{margin-inline:auto}
+
+/* features */
+.features{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;margin-top:56px}
+.card{position:relative;padding:30px;border-radius:var(--radius);background:linear-gradient(180deg,rgba(29,37,71,.7),rgba(21,27,52,.55));border:1px solid var(--border);overflow:hidden;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:var(--border2)}
+.card::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(255,177,59,.12),transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover::after{opacity:1}
+.card h3{font-family:var(--font-head);font-size:21px;margin:18px 0 8px;letter-spacing:-.01em}
+.card p{color:var(--text2);font-size:15.5px}
+.ficon{width:48px;height:48px;border-radius:13px;display:grid;place-items:center}
+.ficon svg{width:24px;height:24px}
+.c-big{grid-column:span 3}.c-sm{grid-column:span 2}
+.tone-o{background:rgba(255,138,31,.14);color:var(--accent2)}
+.tone-v{background:rgba(165,124,255,.15);color:var(--violet)}
+.tone-c{background:rgba(34,211,238,.13);color:var(--cyan)}
+.tone-m{background:rgba(245,85,159,.14);color:var(--magenta)}
+.tone-b{background:rgba(91,140,255,.15);color:var(--blue)}
+.tone-g{background:rgba(52,211,153,.14);color:var(--green)}
+
+/* mini visuals inside big cards */
+.refs{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.refs span{width:44px;height:44px;border-radius:12px;border:1px dashed var(--border2);display:grid;place-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.refs span.on{border:1px solid rgba(255,177,59,.6);background:linear-gradient(135deg,rgba(255,138,31,.25),rgba(165,124,255,.2));color:var(--text)}
+.timeline,.tl-labels{direction:ltr}
+.timeline{margin-top:24px;position:relative;height:46px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);overflow:hidden}
+.timeline .seg{position:absolute;top:8px;bottom:8px;border-radius:7px;background:linear-gradient(90deg,var(--violet),var(--magenta));box-shadow:0 0 18px -2px rgba(245,85,159,.6)}
+.timeline .ph{position:absolute;top:0;bottom:0;width:2px;background:var(--accent2);box-shadow:0 0 12px var(--accent2);animation:play 6s linear infinite}
+@keyframes play{from{inset-inline-start:0}to{inset-inline-start:100%}}
+.tl-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px;font-variant-numeric:tabular-nums}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px;counter-reset:s}
+.step{padding:30px;border-radius:var(--radius);border:1px solid var(--border);background:rgba(21,27,52,.5);position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:"Space Grotesk",sans-serif;font-size:54px;font-weight:700;line-height:1;
+  background:var(--spectrum);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.9}
+.step h3{font-family:var(--font-head);font-size:21px;margin:16px 0 8px}
+.step p{color:var(--text2);font-size:15.5px}
+.step .line{position:absolute;top:56px;inset-inline-end:-22px;width:22px;height:2px;background:var(--spectrum);opacity:.6}
+.step:last-child .line{display:none}
+
+/* gallery */
+.tabs{display:inline-flex;gap:6px;padding:6px;border-radius:14px;border:1px solid var(--border);background:var(--bg2);margin-top:40px;flex-wrap:wrap;justify-content:center}
+.tab{padding:9px 18px;border-radius:10px;font-size:14.5px;font-weight:600;color:var(--text2);cursor:pointer;border:0;background:none;font-family:inherit;transition:background .2s,color .2s}
+.tab.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#1B0E02}
+.gallery{margin-top:34px;position:relative}
+.gallery .window{transform:none}
+.gallery img{transition:opacity .35s}
+.cap{color:var(--muted);font-size:14.5px;margin-top:18px;text-align:center;min-height:24px}
+
+/* privacy */
+.privacy{display:grid;grid-template-columns:1.05fr 1fr;gap:60px;align-items:center}
+.plist{list-style:none;margin-top:30px;display:grid;gap:16px}
+.plist li{display:flex;gap:14px;align-items:flex-start;color:var(--text2);font-size:16px}
+.plist li svg{width:22px;height:22px;flex:none;color:var(--green);margin-top:2px}
+.plist b{color:var(--text);font-weight:600}
+.diagram{position:relative;aspect-ratio:1/1;max-width:500px;margin-inline:auto;width:100%}
+.diagram svg{width:100%;height:100%}
+.flow{stroke-dasharray:6 8;animation:dash 1.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-28}}
+.orbit{transform-origin:250px 250px;animation:spin 30s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* tech */
+.tech{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:50px}
+.tc{padding:22px;border-radius:16px;border:1px solid var(--border);background:rgba(21,27,52,.45)}
+.tc b{display:block;font-family:"Space Grotesk",sans-serif;font-size:17px}
+.tc span{color:var(--muted);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;justify-content:center}
+.chips span{padding:7px 14px;border-radius:999px;border:1px solid var(--border2);font-size:13.5px;color:var(--text2);background:rgba(15,20,40,.6)}
+
+/* cta */
+.final{margin:130px auto 0;padding:80px 40px;border-radius:28px;text-align:center;position:relative;overflow:hidden;border:1px solid var(--border2);
+  background:radial-gradient(800px 300px at 50% 0%,rgba(255,138,31,.22),transparent 70%),radial-gradient(600px 300px at 80% 100%,rgba(165,124,255,.22),transparent 70%),var(--surface)}
+.final h2{margin-inline:auto}
+.final .sub{margin-inline:auto;margin-bottom:34px}
+footer{padding:60px 0 50px;color:var(--muted);font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;border-top:1px solid var(--border);padding-top:30px}
+.foot a:hover{color:var(--text)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}
+
+@media (max-width:980px){
+  .nav-links{display:none}
+  .nav-actions{margin-inline-start:auto}
+  .features{grid-template-columns:1fr 1fr}.c-big,.c-sm{grid-column:span 1}
+  .stats{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-inline-end:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--border)}
+  .privacy{grid-template-columns:1fr}
+  .tech{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}.step .line{display:none}
+  .f1,.f2,.f3{display:none}
+}
+@media (max-width:600px){
+  .wrap{width:min(1180px,100% - 32px)}
+  .features,.tech{grid-template-columns:1fr}
+  .nav-actions .gh-txt{display:none}
+  .hero{padding-top:44px}
+  .stat .n{font-size:34px}
+  .final{padding:56px 22px}
+  section{padding-top:90px}
+  .strip{margin-top:60px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .window{transform:none!important}
+}
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div class="grid"></div>
+
+<nav id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="SPECTRA">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB13B"/><stop offset=".5" stop-color="#F5559F"/><stop offset="1" stop-color="#22D3EE"/></linearGradient></defs><path d="M10 24V10h14M40 10h14v14M54 40v14H40M24 54H10V40" stroke="url(#lg)" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="32" cy="32" r="9" fill="url(#lg)"/></svg>
+      SPECTRA
+    </a>
+    <div class="nav-links">
+      <a href="#features" data-i18n="nav.features">Features</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#tour" data-i18n="nav.tour">Tour</a>
+      <a href="#privacy" data-i18n="nav.privacy">Privacy</a>
+      <a href="#tech" data-i18n="nav.tech">Under the hood</a>
+    </div>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm lang-btn" id="langBtn" type="button">العربية</button>
+      <a class="btn btn-ghost btn-sm" href="https://github.com/mohamedalfarrag/spectra" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        <span class="gh-txt">GitHub</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="pill rv"><b>v2.0</b><span class="dot"></span><span data-i18n="hero.pill">100% offline · Windows 10 / 11</span></div>
+    <h1 class="rv d1"><span data-i18n="hero.t1">Find anyone in your</span> <span class="grad rot" id="rot">photos</span><br><span data-i18n="hero.t2">without the cloud.</span></h1>
+    <p class="lead rv d2" data-i18n="hero.lead">SPECTRA indexes your photo and video folders, recognises faces, and finds every picture and every video moment of the people you choose — entirely on your own PC. No account. No upload. No compromise.</p>
+    <div class="cta-row rv d3">
+      <a class="btn btn-primary" href="#contact"><span data-i18n="cta.demo">Request a demo</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="arr"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="#tour"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><span data-i18n="cta.tour">Take the tour</span></a>
+    </div>
+    <div class="meta-row rv d4">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><span data-i18n="meta.1">Nothing leaves your PC</span></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="meta.2">Any DirectX 12 GPU, or CPU</span></span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.3 3 14.7 0 18M12 3c-3 3.3-3 14.7 0 18"/></svg><span data-i18n="meta.3">English + Arabic interface</span></span>
+    </div>
+
+    <div class="stage rv">
+      <div class="window" id="heroWin">
+        <div class="titlebar"><i></i><i></i><i></i><span>SPECTRA</span></div>
+        <div class="shot-wrap"><div class="scan"></div><img id="heroShot" src="img/results_en.png" width="1360" height="860" alt="SPECTRA search results: matched faces with confidence scores"></div>
+      </div>
+      <div class="float f1"><div class="ic tone-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg></div><div><span data-i18n="fl.1">Karim · 98% match</span><small data-i18n="fl.1s">Confident</small></div></div>
+      <div class="float f2"><div class="ic tone-v"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></div><div><span data-i18n="fl.2">▶ 0:42 · ×3 moments</span><small data-i18n="fl.2s">Found inside a video</small></div></div>
+      <div class="float f3"><div class="ic tone-o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 2l20 20M8.5 8.5A5 5 0 0 0 6 13a4 4 0 0 0 0 8h11M17.5 17.5H18a4 4 0 0 0 .9-7.9 6 6 0 0 0-8.4-4.8"/></svg></div><div><span data-i18n="fl.3">0 bytes uploaded</span><small data-i18n="fl.3s">Works without internet</small></div></div>
+    </div>
+  </div>
+</header>
+
+<div class="strip">
+  <div class="wrap stats">
+    <div class="stat rv"><div class="n g" data-count="10">0</div><div class="l" data-i18n="st.1">reference photos per person</div></div>
+    <div class="stat rv d1"><div class="n" data-count="0" data-suffix=" B">0 B</div><div class="l" data-i18n="st.2">sent to any server</div></div>
+    <div class="stat rv d2"><div class="n g" data-count="2" data-suffix=" s">0</div><div class="l" data-i18n="st.3">video sampling + every scene cut</div></div>
+    <div class="stat rv d3"><div class="n" data-count="227">0</div><div class="l" data-i18n="st.4">automated tests</div></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <div class="head-c rv">
+      <span class="eyebrow" data-i18n="f.eye">Features</span>
+      <h2 data-i18n="f.title">One app for the people, places and clutter in your archive.</h2>
+      <p class="sub" data-i18n="f.sub">Built for real family archives: thousands of files, mixed photos and videos, and decades of faces.</p>
+    </div>
+    <div class="features">
+      <div class="card c-big rv">
+        <div class="ficon tone-o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17a5 5 0 0 1 9 0"/></svg></div>
+        <h3 data-i18n="f.1t">Face search that learns the person</h3>
+        <p data-i18n="f.1p">Give SPECTRA up to ten reference photos — young, old, glasses, beard — and it finds that person across every library, ranked as Confident or Weak so you stay in control.</p>
+        <div class="refs" aria-hidden="true"><span class="on">1</span><span class="on">2</span><span class="on">3</span><span class="on">4</span><span class="on">5</span><span class="on">6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+      </div>
+      <div class="card c-big rv d1">
+        <div class="ficon tone-v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4-2.5z" fill="currentColor"/></svg></div>
+        <h3 data-i18n="f.2t">Video moments, not just videos</h3>
+        <p data-i18n="f.2p">MP4, MOV, MKV and AVI are scanned frame by frame and at every scene change. Each result shows when the person appears, and “Play at 0:42” jumps straight to that moment.</p>
+        <div class="timeline" aria-hidden="true"><div class="seg" style="inset-inline-start:9%;width:8%"></div><div class="seg" style="inset-inline-start:38%;width:14%"></div><div class="seg" style="inset-inline-start:74%;width:6%"></div><div class="ph"></div></div>
+        <div class="tl-labels" aria-hidden="true"><span>0:00</span><span>0:42</span><span>1:58</span><span>3:10</span></div>
+      </div>
+      <div class="card c-sm rv">
+        <div class="ficon tone-c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 19l6-9 4 6 3-4 5 7z"/><circle cx="17" cy="6" r="2"/></svg></div>
+        <h3 data-i18n="f.3t">Landscapes</h3>
+        <p data-i18n="f.3p">Find scenery on its own, with people in it, or with nobody at all.</p>
+      </div>
+      <div class="card c-sm rv d1">
+        <div class="ficon tone-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 10h10M4 14h16M4 18h8"/></svg></div>
+        <h3 data-i18n="f.4t">Text-image cleanup</h3>
+        <p data-i18n="f.4p">Screenshots, memes, flyers and documents found in seconds and sent to the Recycle Bin in bulk.</p>
+      </div>
+      <div class="card c-sm rv d2">
+        <div class="ficon tone-g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3 data-i18n="f.5t">Safe file actions</h3>
+        <p data-i18n="f.5p">Copy, move, export and rename with a preview first and a full operation log. Originals are never modified.</p>
+      </div>
+      <div class="card c-sm rv">
+        <div class="ficon tone-b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></div>
+        <h3 data-i18n="f.6t">History &amp; backup</h3>
+        <p data-i18n="f.6p">Every search is kept. Back up people, faces and settings to a folder you choose, restore on a new PC.</p>
+      </div>
+      <div class="card c-sm rv d1">
+        <div class="ficon tone-o"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div>
+        <h3 data-i18n="f.7t">GPU when you have one</h3>
+        <p data-i18n="f.7p">DirectML runs on NVIDIA, AMD and Intel GPUs, and falls back to the CPU automatically with the same results.</p>
+      </div>
+      <div class="card c-sm rv d2">
+        <div class="ficon tone-v"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h8M8 3v2M6 5c0 4 3 7 6 8M10 5c0 4-3 8-6 9"/><path d="M13 21l4-10 4 10M14.5 17h5"/></svg></div>
+        <h3 data-i18n="f.8t">Truly bilingual</h3>
+        <p data-i18n="f.8p">A full Arabic right-to-left interface with proper plurals — switch languages instantly, no restart.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="rv">
+      <span class="eyebrow" data-i18n="h.eye">How it works</span>
+      <h2 data-i18n="h.title">From a messy folder to every photo of someone in three steps.</h2>
+    </div>
+    <div class="steps">
+      <div class="step rv"><div class="line"></div><h3 data-i18n="h.1t">Add your libraries</h3><p data-i18n="h.1p">Point SPECTRA at any folders or drives. It scans subfolders, makes thumbnails and analyses faces in the background, and keeps watching for new files.</p></div>
+      <div class="step rv d1"><div class="line"></div><h3 data-i18n="h.2t">Teach it who to find</h3><p data-i18n="h.2p">Create a person and add one to ten clear photos of their face. If a photo has several faces, just click the right one.</p></div>
+      <div class="step rv d2"><h3 data-i18n="h.3t">Search &amp; act</h3><p data-i18n="h.3p">Choose people, landscapes or text images in photos, videos or both. Review, filter, open the viewer, then copy, move or export the results.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tour">
+  <div class="wrap head-c">
+    <div class="rv">
+      <span class="eyebrow" data-i18n="t.eye">Product tour</span>
+      <h2 data-i18n="t.title">Designed to stay calm with huge archives.</h2>
+    </div>
+    <div class="tabs rv" role="tablist">
+      <button class="tab on" data-shot="results" type="button" data-i18n="t.results">Results</button>
+      <button class="tab" data-shot="search" type="button" data-i18n="t.search">Search</button>
+      <button class="tab" data-shot="people" type="button" data-i18n="t.people">People</button>
+      <button class="tab" data-shot="dashboard" type="button" data-i18n="t.dash">Dashboard</button>
+    </div>
+    <div class="gallery rv">
+      <div class="window"><div class="titlebar"><i></i><i></i><i></i><span>SPECTRA</span></div><img id="tourShot" src="img/results_en.png" width="1360" height="860" alt="SPECTRA screenshot"></div>
+      <p class="cap" id="tourCap"></p>
+    </div>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap privacy">
+    <div class="rv">
+      <span class="eyebrow" data-i18n="p.eye">Privacy by design</span>
+      <h2 data-i18n="p.title">Your family's faces are nobody else's business.</h2>
+      <p class="sub" data-i18n="p.sub">Every model runs locally. There is no cloud inference, no face-recognition API, no telemetry and no update check.</p>
+      <ul class="plist">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n-html="p.1"><b>No account, no internet needed.</b> Normal use works fully offline.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n-html="p.2"><b>Originals are never modified.</b> Files change only when you ask, after a preview.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n-html="p.3"><b>Deletion goes to the Recycle Bin.</b> Always restorable, always logged.</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l5 5L20 7"/></svg><span data-i18n-html="p.4"><b>Verified offline.</b> The release self-test blocks the network and fails on any connection attempt.</span></li>
+      </ul>
+    </div>
+    <div class="diagram rv d2" aria-hidden="true">
+      <svg viewBox="0 0 500 500">
+        <defs>
+          <linearGradient id="sp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFB13B"/><stop offset=".5" stop-color="#F5559F"/><stop offset="1" stop-color="#22D3EE"/></linearGradient>
+          <radialGradient id="glow"><stop offset="0" stop-color="#FF8A1F" stop-opacity=".35"/><stop offset="1" stop-color="#FF8A1F" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle cx="250" cy="250" r="230" fill="url(#glow)"/>
+        <g class="orbit"><circle cx="250" cy="250" r="190" fill="none" stroke="#29325A" stroke-dasharray="3 9"/><circle cx="440" cy="250" r="5" fill="#A57CFF"/><circle cx="60" cy="250" r="4" fill="#22D3EE"/></g>
+        <circle cx="250" cy="250" r="130" fill="none" stroke="#3B4780"/>
+        <!-- local loop -->
+        <path class="flow" d="M250 120 A130 130 0 0 1 380 250" stroke="url(#sp)" stroke-width="3" fill="none"/>
+        <path class="flow" d="M250 380 A130 130 0 0 1 120 250" stroke="url(#sp)" stroke-width="3" fill="none"/>
+        <!-- pc -->
+        <rect x="185" y="200" width="130" height="86" rx="10" fill="#151B34" stroke="url(#sp)" stroke-width="2.5"/>
+        <rect x="197" y="212" width="106" height="62" rx="5" fill="#0A0E1C"/>
+        <path d="M212 228v-8h8M280 220h8v8M288 258v8h-8M220 266h-8v-8" stroke="#FFB13B" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="250" cy="243" r="9" fill="#FFB13B"/>
+        <path d="M232 296h36M250 286v10" stroke="#3B4780" stroke-width="4" stroke-linecap="round"/>
+        <!-- nodes -->
+        <g><circle cx="250" cy="120" r="26" fill="#151B34" stroke="#A57CFF" stroke-width="2"/><path d="M240 112h20v16h-20z M244 108h12" stroke="#A57CFF" stroke-width="2" fill="none"/></g>
+        <g><circle cx="380" cy="250" r="26" fill="#151B34" stroke="#22D3EE" stroke-width="2"/><circle cx="380" cy="245" r="6" stroke="#22D3EE" stroke-width="2" fill="none"/><path d="M370 262a10 8 0 0 1 20 0" stroke="#22D3EE" stroke-width="2" fill="none"/></g>
+        <g><circle cx="250" cy="380" r="26" fill="#151B34" stroke="#F5559F" stroke-width="2"/><ellipse cx="250" cy="372" rx="10" ry="4" stroke="#F5559F" stroke-width="2" fill="none"/><path d="M240 372v14c0 2 4 4 10 4s10-2 10-4v-14" stroke="#F5559F" stroke-width="2" fill="none"/></g>
+        <g><circle cx="120" cy="250" r="26" fill="#151B34" stroke="#34D399" stroke-width="2"/><path d="M111 250l6 6 12-12" stroke="#34D399" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>
+        <!-- blocked cloud -->
+        <g transform="translate(395 78)">
+          <path d="M-30 18a14 14 0 0 1 2-28 20 20 0 0 1 38-4 14 14 0 0 1 8 32z" fill="#0F1428" stroke="#FB5A6E" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="24" cy="-24" r="14" fill="#FB5A6E"/><path d="M18 -30l12 12M30 -30l-12 12" stroke="#0A0E1C" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <path d="M300 196 L370 120" stroke="#FB5A6E" stroke-width="2" stroke-dasharray="3 7" opacity=".7"/>
+        <text x="250" y="478" text-anchor="middle" fill="#8690B8" font-size="14" font-family="Inter,sans-serif" letter-spacing="3" id="diagLabel">EVERYTHING STAYS ON THIS PC</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="tech">
+  <div class="wrap head-c">
+    <div class="rv">
+      <span class="eyebrow" data-i18n="x.eye">Under the hood</span>
+      <h2 data-i18n="x.title">Serious engineering in a friendly desktop app.</h2>
+      <p class="sub" data-i18n="x.sub">A native Windows app with a modular engine, real migrations, and a release pipeline that tests the installed build offline.</p>
+    </div>
+    <div class="tech">
+      <div class="tc rv"><b data-i18n="x.1t">Face engine</b><span data-i18n="x.1p">Detection + 512-d face embeddings, multi-reference matching per person</span></div>
+      <div class="tc rv d1"><b data-i18n="x.2t">Scene understanding</b><span data-i18n="x.2p">CLIP for landscapes, text detection for screenshots and documents</span></div>
+      <div class="tc rv d2"><b data-i18n="x.3t">Video pipeline</b><span data-i18n="x.3p">FFmpeg decoding, 2-second sampling plus scene-change frames</span></div>
+      <div class="tc rv d3"><b data-i18n="x.4t">Quality</b><span data-i18n="x.4p">227 unit and UI tests, offline self-test of the installed build</span></div>
+    </div>
+    <div class="chips rv">
+      <span>Python 3.11</span><span>PySide6 / Qt 6</span><span>ONNX Runtime · DirectML</span><span>OpenCV</span><span>CLIP</span><span>SQLite</span><span>FFmpeg</span><span>Inno Setup</span><span>pytest</span>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" id="contact">
+  <div class="final rv">
+    <span class="eyebrow" data-i18n="c.eye">Interested?</span>
+    <h2 data-i18n="c.title">See SPECTRA find someone in your own archive.</h2>
+    <p class="sub" data-i18n="c.sub">SPECTRA is a private project and is not distributed publicly. Get in touch for a demo, a trial build or a conversation about the work behind it.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/mohamedalfarrag/spectra/issues/new?title=Demo%20request" target="_blank" rel="noopener"><span data-i18n="cta.demo">Request a demo</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" class="arr"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-ghost" href="https://github.com/mohamedalfarrag" target="_blank" rel="noopener" data-i18n="cta.more">More projects</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <span data-i18n="ft.1">© 2026 Mohamed Farrag. All rights reserved.</span>
+    <span data-i18n="ft.2">Screenshots use generated faces of people who do not exist.</span>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  ar: {
+    "nav.features":"المميزات","nav.how":"طريقة العمل","nav.tour":"جولة","nav.privacy":"الخصوصية","nav.tech":"التقنية",
+    "hero.pill":"يعمل بدون إنترنت 100% · ويندوز 10 / 11",
+    "hero.t1":"لاقي أي حد في","hero.t2":"من غير سحابة.",
+    "hero.lead":"سبيكترا بيفهرس فولدرات الصور والفيديو عندك، ويتعرّف على الوشوش، ويطلّعلك كل صورة وكل لحظة في فيديو للناس اللي تختارهم — وكله على جهازك. لا حساب، لا رفع، لا تنازلات.",
+    "cta.demo":"اطلب عرض تجريبي","cta.tour":"شوف الجولة","cta.more":"مشاريع تانية",
+    "meta.1":"مفيش حاجة بتخرج من جهازك","meta.2":"أي كارت DirectX 12 أو المعالج","meta.3":"واجهة عربي وإنجليزي",
+    "fl.1":"كريم · تطابق 98%","fl.1s":"مؤكد","fl.2":"▶ 0:42 · ×3 لحظات","fl.2s":"لقاه جوه فيديو","fl.3":"0 بايت اترفعوا","fl.3s":"شغال من غير إنترنت",
+    "st.1":"صور مرجعية لكل شخص","st.2":"بتتبعت لأي سيرفر","st.3":"عيّنة فيديو + كل تغيير مشهد","st.4":"اختبار آلي",
+    "f.eye":"المميزات","f.title":"تطبيق واحد للناس والأماكن والكركبة في أرشيفك.","f.sub":"معمول لأرشيفات عائلية حقيقية: آلاف الملفات، صور وفيديوهات مع بعض، ووشوش على مدى سنين.",
+    "f.1t":"بحث بالوش بيتعلّم الشخص","f.1p":"ادّي سبيكترا لحد عشر صور مرجعية — صغير، كبير، بنضارة، بدقن — ويلاقي الشخص ده في كل المكتبات، مرتّب «مؤكد» أو «ضعيف» عشان القرار يفضل في إيدك.",
+    "f.2t":"لحظات في الفيديو، مش فيديوهات وبس","f.2p":"MP4 وMOV وMKV وAVI بتتحلل فريم بفريم ومع كل تغيير مشهد. كل نتيجة بتقولك الشخص ظاهر إمتى، و«شغّل عند 0:42» يوديك للحظة دي على طول.",
+    "f.3t":"مناظر طبيعية","f.3p":"لاقي المناظر لوحدها، أو فيها ناس، أو من غير ولا حد.",
+    "f.4t":"تنضيف صور الكلام","f.4p":"سكرين شوتس وميمز وإعلانات ومستندات بتتلاقى في ثواني وتروح سلة المحذوفات مرة واحدة.",
+    "f.5t":"عمليات ملفات آمنة","f.5p":"نسخ ونقل وتصدير وإعادة تسمية مع معاينة الأول وسجل كامل. الأصول عمرها ما بتتعدّل.",
+    "f.6t":"سجل ونسخ احتياطي","f.6p":"كل بحث بيتحفظ. اعمل نسخة احتياطية للأشخاص والوشوش والإعدادات في فولدر تختاره، ورجّعها على جهاز جديد.",
+    "f.7t":"الكارت لو موجود","f.7p":"DirectML بيشتغل على كروت NVIDIA وAMD وIntel، ولو مفيش بيرجع للمعالج تلقائياً بنفس النتايج.",
+    "f.8t":"عربي بجد","f.8p":"واجهة عربي كاملة من اليمين للشمال بجموع صح — بدّل اللغة في لحظتها من غير ما تقفل البرنامج.",
+    "h.eye":"طريقة العمل","h.title":"من فولدر متكركب لكل صور شخص معيّن في 3 خطوات.",
+    "h.1t":"ضيف مكتباتك","h.1p":"اختار أي فولدرات أو هاردات. سبيكترا بيمسح الفولدرات الفرعية ويعمل صور مصغّرة ويحلل الوشوش في الخلفية، ويفضل متابع أي ملفات جديدة.",
+    "h.2t":"عرّفه هيدوّر على مين","h.2p":"اعمل شخص وضيف من صورة لعشر صور واضحة لوشه. لو الصورة فيها كذا وش، دوس على الصح.",
+    "h.3t":"دوّر واتصرّف","h.3p":"اختار أشخاص أو مناظر أو صور كلام، في الصور أو الفيديو أو الاتنين. راجع، فلتر، افتح العارض، وبعدين انسخ أو انقل أو صدّر النتايج.",
+    "t.eye":"جولة في البرنامج","t.title":"مصمم يفضل هادي حتى مع أرشيف ضخم.","t.results":"النتائج","t.search":"البحث","t.people":"الأشخاص","t.dash":"الرئيسية",
+    "p.eye":"الخصوصية من الأساس","p.title":"وشوش عيلتك ملهاش دعوة بحد تاني.","p.sub":"كل النماذج شغالة على جهازك. مفيش معالجة سحابية، ولا API للتعرف على الوشوش، ولا تتبّع، ولا فحص تحديثات.",
+    "p.1":"<b>لا حساب ولا إنترنت.</b> الاستخدام العادي شغال أوفلاين بالكامل.",
+    "p.2":"<b>الأصول عمرها ما بتتعدّل.</b> الملفات بتتغير بس لما تطلب، وبعد معاينة.",
+    "p.3":"<b>الحذف بيروح سلة المحذوفات.</b> دايماً تقدر ترجّعه، ودايماً متسجّل.",
+    "p.4":"<b>متأكدين إنه أوفلاين.</b> اختبار الإصدار بيقفل الشبكة ويفشل لو حصلت أي محاولة اتصال.",
+    "x.eye":"التقنية","x.title":"هندسة جادة في تطبيق سهل وودود.","x.sub":"تطبيق ويندوز أصلي بمحرك معياري، وترحيل حقيقي لقاعدة البيانات، وخط إصدار بيختبر النسخة المتسطّبة أوفلاين.",
+    "x.1t":"محرك الوشوش","x.1p":"كشف الوشوش + بصمات 512 بُعد، ومطابقة بكذا صورة مرجعية لكل شخص",
+    "x.2t":"فهم المشهد","x.2p":"CLIP للمناظر الطبيعية، وكشف النصوص للسكرين شوتس والمستندات",
+    "x.3t":"معالجة الفيديو","x.3p":"فك ترميز بـ FFmpeg، عيّنة كل ثانيتين + فريمات تغيير المشهد",
+    "x.4t":"الجودة","x.4p":"227 اختبار وحدات وواجهة، واختبار ذاتي أوفلاين للإصدار والمثبّت",
+    "c.eye":"مهتم؟","c.title":"شوف سبيكترا وهو بيلاقي حد في أرشيفك إنت.","c.sub":"سبيكترا مشروع خاص ومش متاح للتحميل العام. تواصل معايا لعرض تجريبي، أو نسخة تجريبية، أو كلام عن الشغل اللي وراه.",
+    "ft.1":"© 2026 محمد فراج. جميع الحقوق محفوظة.","ft.2":"الصور في الشاشات لوشوش مولّدة لناس مش موجودين.",
+    "rot":["صورك","فيديوهاتك","أرشيفك"],
+    "cap":{results:"راجع النتايج بنسبة التطابق، وفلتر، وعاين قبل أي إجراء.",search:"اختار المصدر والمكتبات وهتدوّر على إيه.",people:"مكتبة الأشخاص: لحد 10 صور مرجعية لكل شخص.",dashboard:"نظرة سريعة على المكتبات والفهرسة."},
+    "diag":"كله بيفضل على جهازك"
+  },
+  en: {
+    "rot":["photos","videos","archive"],
+    "cap":{results:"Review matches by confidence, filter, and preview before any action.",search:"Pick the source, the libraries and what to look for.",people:"People library: up to 10 reference photos per person.",dashboard:"Libraries, indexing and recent activity at a glance."},
+    "diag":"EVERYTHING STAYS ON THIS PC"
+  }
+};
+const SHOTS = {results:{en:"results_en",ar:"results_ar"},search:{en:"face_search_en",ar:"face_search_ar"},people:{en:"people_en",ar:"people_en"},dashboard:{en:"dashboard_en",ar:"dashboard_en"}};
+// remember English defaults from the markup
+document.querySelectorAll("[data-i18n]").forEach(el=>{I18N.en[el.dataset.i18n]=el.textContent});
+document.querySelectorAll("[data-i18n-html]").forEach(el=>{I18N.en[el.dataset.i18nHtml]=el.innerHTML});
+
+let lang="en", shot="results", rotIdx=0;
+function setLang(l){
+  lang=l; const d=I18N[l];
+  document.documentElement.lang=l; document.documentElement.dir=l==="ar"?"rtl":"ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{const v=d[el.dataset.i18n]??I18N.en[el.dataset.i18n]; if(v!=null) el.textContent=v});
+  document.querySelectorAll("[data-i18n-html]").forEach(el=>{const v=d[el.dataset.i18nHtml]??I18N.en[el.dataset.i18nHtml]; if(v!=null) el.innerHTML=v});
+  document.getElementById("langBtn").textContent=l==="ar"?"English":"العربية";
+  document.getElementById("rot").textContent=d.rot[rotIdx%3];
+  document.getElementById("heroShot").src="img/"+SHOTS.results[l]+".png";
+  document.getElementById("diagLabel").textContent=d.diag;
+  document.getElementById("diagLabel").setAttribute("letter-spacing",l==="ar"?"0":"3");
+  document.querySelectorAll(".arr").forEach(a=>a.style.transform=l==="ar"?"scaleX(-1)":"");
+  document.title=l==="ar"?"سبيكترا — بحث خاص بالوجوه على ويندوز":"SPECTRA — Private face search for Windows";
+  setShot(shot,true);
+  try{localStorage.setItem("spectra-lang",l)}catch(e){}
+}
+function setShot(s,instant){
+  shot=s; const img=document.getElementById("tourShot");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.shot===s));
+  const src="img/"+SHOTS[s][lang]+".png";
+  document.getElementById("tourCap").textContent=I18N[lang].cap[s];
+  if(instant){img.src=src;return}
+  img.style.opacity=0; setTimeout(()=>{img.onload=img.onerror=()=>img.style.opacity=1; img.src=src; if(img.complete) img.style.opacity=1},250);
+}
+document.getElementById("langBtn").onclick=()=>setLang(lang==="ar"?"en":"ar");
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>setShot(t.dataset.shot));
+
+// initial language: ?lang=, saved choice, then browser
+const q=new URLSearchParams(location.search).get("lang");
+let saved=null; try{saved=localStorage.getItem("spectra-lang")}catch(e){}
+setLang(q==="ar"||q==="en"?q:saved||((navigator.language||"").startsWith("ar")?"ar":"en"));
+
+// rotating word
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!reduce) setInterval(()=>{const r=document.getElementById("rot"); r.classList.add("out");
+  setTimeout(()=>{rotIdx++; r.textContent=I18N[lang].rot[rotIdx%3]; r.classList.remove("out")},350)},2600);
+
+// nav background
+const nav=document.getElementById("nav");
+addEventListener("scroll",()=>nav.classList.toggle("scrolled",scrollY>20),{passive:true});
+
+// hero tilt flattens as you scroll
+const win=document.getElementById("heroWin");
+function tilt(){if(reduce)return; const r=win.getBoundingClientRect(); const p=Math.min(Math.max(1-(r.top-80)/(innerHeight*.75),0),1);
+  win.style.transform=`rotateX(${18*(1-p)}deg) scale(${.94+.06*p})`}
+addEventListener("scroll",tilt,{passive:true}); tilt();
+
+// reveal + counters
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return; e.target.classList.add("in");
+  e.target.querySelectorAll("[data-count]").forEach(count); io.unobserve(e.target)}),{threshold:.15});
+document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+function count(el){const to=+el.dataset.count, suf=el.dataset.suffix||""; if(reduce||!to){el.textContent=to+suf;return}
+  const t0=performance.now(); (function f(t){const k=Math.min((t-t0)/1400,1); el.textContent=Math.round(to*(1-Math.pow(1-k,3)))+suf; if(k<1)requestAnimationFrame(f)})(t0)}
+
+// card spotlight
+document.querySelectorAll(".card").forEach(c=>c.addEventListener("pointermove",e=>{const r=c.getBoundingClientRect();
+  c.style.setProperty("--mx",(e.clientX-r.left)+"px"); c.style.setProperty("--my",(e.clientY-r.top)+"px")}));
+</script>
+</body>
+</html>
