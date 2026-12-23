@@ -23,12 +23,16 @@ you can clean them up in bulk. Everything runs on your own computer: no account,
 ## Features
 
 - **Face search:** up to 10 reference photos per person, results ranked Confident / Weak.
+- **Unnamed people:** faces that repeat in your photos are grouped; type a name and the person is ready to search.
+- **Search with a photo:** drop any photo on the Search page, without saving a person.
+- **Duplicates:** finds identical copies by their full content; one file of every group always stays.
 - **Videos:** MP4, MOV, MKV and AVI; one frame every 2 seconds plus every scene change; "Play at 0:42" opens the moment.
 - **Landscapes:** any, with people, or with no people.
 - **Text images:** find screenshots and documents and send them to the Recycle Bin in bulk.
-- **Safe file actions:** copy, move, export, rename, each with a preview and an operation log. Originals are never modified.
+- **Safe file actions:** copy, move, export, rename, each with a preview and an operation log; moves and renames can be undone. Photo content is never modified.
 - **History and backup:** every search is kept; back up and restore your people and settings.
 - **GPU or CPU:** DirectML on any DirectX 12 GPU (NVIDIA, AMD, Intel), automatic CPU fallback with the same results.
+- **Comfort:** light, dark and Windows high-contrast themes, full keyboard control, sorting by the date a photo was taken.
 - **English and Arabic:** full right-to-left Arabic interface, switch instantly.
 
 ## Privacy
@@ -39,7 +43,7 @@ internet. Deleting always goes to the Windows Recycle Bin.
 ## Built with
 
 Python 3.11 · PySide6 (Qt 6) · ONNX Runtime (DirectML) · OpenCV · CLIP · SQLite · FFmpeg · Inno Setup · pytest
-(227 unit and UI tests, offline self-test of the installed build).
+(248 unit and UI tests, offline self-test of the installed build).
 
 ## Availability
 
@@ -60,12 +64,16 @@ SPECTRA is a private project. The source code and the installer are not publishe
 ## المميزات
 
 - **البحث بالوجه:** حتى 10 صور مرجعية لكل شخص، والنتائج مرتّبة إلى تطابق مؤكد وضعيف.
+- **أشخاص بلا أسماء:** تُجمع الوجوه المتكررة في صورك؛ اكتب الاسم فيصبح الشخص جاهزاً للبحث.
+- **البحث بصورة:** أفلت أي صورة على صفحة البحث دون حفظ شخص.
+- **الملفات المكررة:** يعثر على النسخ المتطابقة بمقارنة محتواها الكامل، ويبقى دائماً ملف واحد من كل مجموعة.
 - **الفيديو:** MP4 وMOV وMKV وAVI؛ إطار كل ثانيتين إضافة إلى كل تغيّر في المشهد؛ و«تشغيل عند 0:42» يفتح اللحظة مباشرة.
 - **المناظر الطبيعية:** أي منظر، أو بوجود أشخاص، أو بدونهم.
 - **الصور النصية:** اعثر على لقطات الشاشة والمستندات وانقلها إلى سلة المحذوفات دفعة واحدة.
-- **عمليات ملفات آمنة:** نسخ ونقل وتصدير وإعادة تسمية، مع معاينة مسبقة وسجل لكل عملية. لا تتغير الملفات الأصلية أبداً.
+- **عمليات ملفات آمنة:** نسخ ونقل وتصدير وإعادة تسمية، مع معاينة مسبقة وسجل لكل عملية، ويمكن التراجع عن النقل وإعادة التسمية. لا يتغير محتوى الصور أبداً.
 - **السجل والنسخ الاحتياطي:** يُحفظ كل بحث، ويمكن نسخ الأشخاص والإعدادات احتياطياً واستعادتها.
-- **كرت الشاشة أو المعالج:** DirectML على أي كرت يدعم DirectX 12، مع انتقال تلقائي إلى المعالج بالنتائج نفسها.
+- **بطاقة الرسومات أو المعالج:** DirectML على أي بطاقة تدعم DirectX 12، مع انتقال تلقائي إلى المعالج بالنتائج نفسها.
+- **الراحة:** سمة فاتحة وداكنة ووضع التباين العالي في ويندوز، وتحكم كامل بلوحة المفاتيح، وترتيب حسب تاريخ الالتقاط.
 - **العربية والإنجليزية:** واجهة عربية كاملة من اليمين إلى اليسار، والتبديل فوري.
 
 ## الخصوصية
